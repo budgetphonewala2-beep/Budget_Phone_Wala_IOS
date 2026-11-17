@@ -110,7 +110,16 @@ class AccountRepository {
   Future<void> registerDeviceToken(String token, String platform) => _g.rpc('register_device_token', {'p_token': token, 'p_platform': platform});
   Future<void> revokeDeviceToken(String token) => _g.rpc('revoke_device_token', {'p_token': token});
 
-  Future<void> requestAccountDeletion() => _g.rpc('request_account_deletion');
+  /// Deletes the signed-in customer's account at once (App Store guideline 5.1.1(v)). Their private enquiry photos are
+  /// removed first; orders and invoices stay on the server without personal details, as the privacy policy says.
+  Future<void> deleteMyAccount() async {
+    try {
+      await _g.removeFolder('enquiry-photos', _uid());
+    } catch (_) {
+      // a leftover private photo is unreachable once the account is gone; deletion must not fail because of it
+    }
+    await _g.rpc('delete_my_account');
+  }
   Future<Map<String, dynamic>> exportMyData() async => _map(await _g.rpc('export_my_data'));
 }
 

@@ -127,6 +127,40 @@ void main() {
     });
   });
 
+  group('account deletion', () {
+    testWidgets('Profile offers Delete account; confirming deletes it on the server, signs out and returns Home', (t) async {
+      final g = buildGateway();
+      g.rpcs['delete_my_account'] = (_) => {'ok': true};
+      await pumpApp(t, gateway: g, location: '/profile');
+      await t.pumpAndSettle();
+      final button = find.widgetWithText(TextButton, 'Delete account');
+      await t.scrollUntilVisible(button, 300, scrollable: find.byType(Scrollable).first);
+      await t.tap(button);
+      await t.pumpAndSettle();
+      expect(find.text('Delete your account?'), findsOneWidget);
+      await t.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Delete account')));
+      await t.pumpAndSettle();
+      expect(g.rpcCalls.where((c) => c.fn == 'delete_my_account'), hasLength(1));
+      expect(g.userId, isNull);
+      expect(find.text('Your account has been deleted.'), findsOneWidget);
+      expect(find.text('Shop by budget'), findsOneWidget);
+    });
+
+    testWidgets('cancelling the confirmation keeps the account', (t) async {
+      final g = buildGateway();
+      await pumpApp(t, gateway: g, location: '/profile');
+      await t.pumpAndSettle();
+      final button = find.widgetWithText(TextButton, 'Delete account');
+      await t.scrollUntilVisible(button, 300, scrollable: find.byType(Scrollable).first);
+      await t.tap(button);
+      await t.pumpAndSettle();
+      await t.tap(find.text('Cancel'));
+      await t.pumpAndSettle();
+      expect(g.rpcCalls.where((c) => c.fn == 'delete_my_account'), isEmpty);
+      expect(g.userId, 'user-a');
+    });
+  });
+
   group('account isolation', () {
     testWidgets('signing out and switching accounts never shows the previous account data', (t) async {
       final g = buildGateway(userId: 'user-a');

@@ -74,6 +74,8 @@ class FakeGateway implements Gateway {
 
   @override
   Future<void> uploadBytes(String bucket, String path, Uint8List bytes, String contentType) async {}
+  @override
+  Future<void> removeFolder(String bucket, String folder) async {}
 }
 
 class FakeAuth implements AuthService {

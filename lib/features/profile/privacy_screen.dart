@@ -2,13 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/errors/app_exception.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/widgets.dart';
 
-/// Data access (export) and account deletion request. Orders and invoices are retained as the law requires.
+/// Data access (export) and account deletion. Orders and invoices are retained as the law requires, without personal details.
 class PrivacyScreen extends ConsumerStatefulWidget {
   const PrivacyScreen({super.key});
   @override
@@ -31,24 +32,9 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Request account deletion?'),
-        content: const Text('The shop completes deletion requests within 30 days, usually much sooner. Your sign-in, name, mobile number, saved addresses, wishlist, cart, notifications and enquiry photos will be removed. Past orders and invoices are kept for accounting and warranty, without your profile details.'),
-        actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep my account')), TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Request deletion'))],
-      ),
-    );
-    if (ok != true) return;
     setState(() => _busy = true);
-    try {
-      await ref.read(accountRepoProvider).requestAccountDeletion();
-      if (mounted) showSnack(context, 'Deletion requested. It is completed within 30 days and your sign-in is then disabled.');
-    } catch (e) {
-      if (mounted) showSnack(context, toAppException(e).message);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    await confirmAndDeleteAccount(context, ref);
+    if (mounted) setState(() => _busy = false);
   }
 
   @override
@@ -66,10 +52,44 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
         const SizedBox(height: 24),
         Text('Delete my account', style: t.titleMedium),
         const SizedBox(height: 8),
-        Text('You can ask us to delete your account. Records we must keep by law, such as orders and invoices, are retained without your profile details.', style: t.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
+        Text('Deleting your account removes it right away. Records we must keep by law, such as orders and invoices, are kept without your name and contact details.', style: t.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
         const SizedBox(height: 16),
-        AppButton('Request account deletion', _busy ? null : _delete, style: BtnStyle.outlined, icon: Icons.delete_outline),
+        AppButton('Delete account', _busy ? null : _delete, style: BtnStyle.outlined, icon: Icons.delete_outline),
       ]),
     );
   }
+}
+
+/// Asks for confirmation, deletes the signed-in account, signs out and returns to Home. Used by Profile and Privacy and data.
+Future<void> confirmAndDeleteAccount(BuildContext context, WidgetRef ref) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: const Text('Delete your account?'),
+      content: const Text('This deletes your account now and cannot be undone. Your name, mobile number, email, saved addresses, '
+          'wishlist, cart, notifications and sell or exchange requests are removed, and you are signed out. Orders and invoices '
+          'are kept for tax records without your personal details.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(c, true),
+          style: TextButton.styleFrom(foregroundColor: Theme.of(c).colorScheme.error),
+          child: const Text('Delete account'),
+        ),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  try {
+    await ref.read(accountRepoProvider).deleteMyAccount();
+  } catch (e) {
+    if (context.mounted) showSnack(context, toAppException(e).message);
+    return;
+  }
+  // the server already ended every session; signing out here only clears this device
+  await ref.read(authServiceProvider).signOut().catchError((_) {});
+  ref.read(recentSearchesProvider.notifier).clear();
+  if (!context.mounted) return;
+  context.go('/');
+  showSnack(context, 'Your account has been deleted.');
 }

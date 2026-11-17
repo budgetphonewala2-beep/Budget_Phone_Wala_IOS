@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../core/util/actions.dart';
 import '../../core/widgets/widgets.dart';
 import '../auth/guest_prompt.dart';
+import 'privacy_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -155,6 +156,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         ]),
         if (signedIn) AppButton('Sign out', _signOut, style: BtnStyle.outlined, icon: Icons.logout),
+        if (signedIn) ...[
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton.icon(
+              onPressed: () => confirmAndDeleteAccount(context, ref),
+              style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Delete account'),
+            ),
+          ),
+        ],
         const SizedBox(height: 24),
       ]),
     );

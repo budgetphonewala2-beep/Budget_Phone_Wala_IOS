@@ -31,6 +31,8 @@ abstract class Gateway {
   Future<Map<String, dynamic>> invoke(String fn, Map<String, dynamic> body, {Map<String, String>? headers});
 
   Future<void> uploadBytes(String bucket, String path, Uint8List bytes, String contentType);
+  /// Deletes every file in [folder] of [bucket] that the signed-in user may delete.
+  Future<void> removeFolder(String bucket, String folder);
 }
 
 class SupabaseGateway implements Gateway {
@@ -110,5 +112,11 @@ class SupabaseGateway implements Gateway {
   @override
   Future<void> uploadBytes(String bucket, String path, Uint8List bytes, String contentType) => _guard(() async {
         await _c.storage.from(bucket).uploadBinary(path, bytes, fileOptions: FileOptions(contentType: contentType));
+      });
+
+  @override
+  Future<void> removeFolder(String bucket, String folder) => _guard(() async {
+        final files = await _c.storage.from(bucket).list(path: folder);
+        if (files.isNotEmpty) await _c.storage.from(bucket).remove([for (final f in files) '$folder/${f.name}']);
       });
 }

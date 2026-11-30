@@ -185,7 +185,7 @@ class _Body extends ConsumerWidget {
                 const SizedBox(height: 24),
                 const SectionHeader('Terms of sale'),
                 const SizedBox(height: 8),
-                for (final line in saleTerms(isNew: m.isNew)) _TermRow(line),
+                for (final line in saleTerms(isNew: m.isNew, warrantyMonths: u.warrantyMonths)) _TermRow(line),
               ],
               if (m.description.isNotEmpty) ...[
                 const SizedBox(height: 20),

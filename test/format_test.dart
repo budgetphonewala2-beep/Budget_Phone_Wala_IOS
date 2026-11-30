@@ -93,6 +93,8 @@ void main() {
     });
     test('terms of sale follow the shop bill for each type', () {
       expect(saleTerms(isNew: false).first, contains('no shop warranty'));
+      expect(saleTerms(isNew: false, warrantyMonths: 6).first, startsWith('6 month shop warranty'));
+      expect(saleTerms(isNew: false, warrantyMonths: 6).any((t) => t.contains('no shop warranty')), isFalse);
       expect(saleTerms(isNew: false).any((t) => t.contains('margin scheme')), isTrue);
       expect(saleTerms(isNew: true).first, contains('manufacturer'));
       for (final isNew in [true, false]) {

@@ -12,7 +12,7 @@ import '../../core/widgets/widgets.dart';
 import 'model_grid.dart';
 
 const _fallbackBanners = [
-  HomeBanner('Premium phones at smart prices', '1 year warranty, quality checked, easy exchange'),
+  HomeBanner('Premium phones at smart prices', 'Quality-checked second-hand and brand new phones'),
   HomeBanner('Sell your phone in 2 minutes', 'Get an instant estimate and a final offer on WhatsApp'),
 ];
 
@@ -305,8 +305,8 @@ class _TrustStrip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           item(Icons.verified_outlined, 'Quality\nchecked'),
-          item(Icons.shield_outlined, 'Warranty\nincluded'),
-          item(Icons.swap_horiz, 'Easy\nexchange'),
+          item(Icons.fiber_new_outlined, 'New &\nsecond-hand'),
+          item(Icons.swap_horiz, 'Sell your\nphone'),
           item(Icons.lock_outline, 'Secure\npayment'),
         ]),
       ),

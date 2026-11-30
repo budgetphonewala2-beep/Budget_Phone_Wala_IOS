@@ -137,6 +137,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           SizedBox(
             height: 48,
             child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6), children: [
+              for (final x in _f.types) _chip(x == 'new' ? 'New phones' : 'Second-hand', () => _apply(_f.copyWith(types: {..._f.types}..remove(x)))),
               for (final b in _f.brands) _chip(b, () => _apply(_f.copyWith(brands: {..._f.brands}..remove(b)))),
               for (final g in _f.grades) _chip('Grade $g', () => _apply(_f.copyWith(grades: {..._f.grades}..remove(g)))),
               for (final n in _f.network) _chip(n, () => _apply(_f.copyWith(network: {..._f.network}..remove(n)))),
@@ -202,9 +203,10 @@ class _FilterSheetState extends State<_FilterSheet> {
         padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.of(context).viewInsets.bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Filters', style: Theme.of(context).textTheme.headlineSmall),
+          group('Type', [for (final (v, l) in const [('used', 'Second-hand'), ('new', 'New phones')]) FilterChip(label: Text(l), selected: f.types.contains(v), onSelected: (_) => setState(() => f = f.copyWith(types: toggle(f.types, v))))]),
           if (widget.brands.isNotEmpty) group('Brand', [for (final b in widget.brands) FilterChip(label: Text(b), selected: f.brands.contains(b), onSelected: (_) => setState(() => f = f.copyWith(brands: toggle(f.brands, b))))]),
           group('Budget', [for (final v in const [10000, 15000, 20000, 30000]) FilterChip(label: Text('Under ${rupees(v * 100)}'), selected: f.maxPricePaise == v * 100, onSelected: (_) => setState(() => f = f.maxPricePaise == v * 100 ? f.copyWith(clearMaxPrice: true) : f.copyWith(maxPricePaise: v * 100)))]),
-          group('Condition grade', [for (final g in const ['A+', 'A', 'B', 'C']) FilterChip(label: Text('Grade $g'), selected: f.grades.contains(g), onSelected: (_) => setState(() => f = f.copyWith(grades: toggle(f.grades, g))))]),
+          group('Condition grade (second-hand)', [for (final g in const ['A+', 'A', 'B', 'C']) FilterChip(label: Text('Grade $g'), selected: f.grades.contains(g), onSelected: (_) => setState(() => f = f.copyWith(grades: toggle(f.grades, g))))]),
           group('Network', [for (final n in const ['5G', '4G']) FilterChip(label: Text(n), selected: f.network.contains(n), onSelected: (_) => setState(() => f = f.copyWith(network: toggle(f.network, n))))]),
           group('Storage', [for (final x in const [64, 128, 256, 512]) FilterChip(label: Text('${x}GB'), selected: f.storage.contains(x), onSelected: (_) => setState(() => f = f.copyWith(storage: toggle(f.storage, x))))]),
           group('RAM', [for (final r in const [4, 6, 8]) FilterChip(label: Text('${r}GB+'), selected: f.minRam == r, onSelected: (_) => setState(() => f = f.minRam == r ? f.copyWith(clearMinRam: true) : f.copyWith(minRam: r)))]),

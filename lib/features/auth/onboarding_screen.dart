@@ -16,8 +16,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _i = 0;
 
   static const _slides = [
-    (Icons.verified_outlined, 'Every phone is checked', 'Real photos, tested hardware and battery health shown on every listing.'),
-    (Icons.shield_outlined, 'Warranty on every phone', 'Buy with confidence. Hardware faults are covered for the warranty period shown on the phone.'),
+    (Icons.verified_outlined, 'Every phone is checked', 'Real photos, and tested hardware and battery health for every second-hand phone.'),
+    (Icons.fiber_new_outlined, 'New and second-hand', 'Every listing shows whether the phone is new or second-hand, and its terms of sale before you pay.'),
     (Icons.swap_horiz, 'Buy, sell or exchange', 'Pay securely online or choose cash on delivery where available, or trade in your old phone.'),
   ];
 

@@ -133,7 +133,8 @@ class _Body extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 8, runSpacing: 6, children: [
-                if (u != null) StatusPill('Grade ${u.grade}', tone: Tone.brand),
+                StatusPill(m.isNew ? 'New' : 'Second-hand', tone: m.isNew ? Tone.success : Tone.neutral),
+                if (u != null && !m.isNew) StatusPill('Grade ${u.grade}', tone: Tone.brand),
                 StatusPill(m.network),
                 if (unavailable) const StatusPill('Sold out', tone: Tone.danger),
               ]),
@@ -160,23 +161,31 @@ class _Body extends ConsumerWidget {
                 _SpecGrid(specs: [
                   (Icons.memory, 'RAM', '${u.ramGb} GB'),
                   (Icons.storage_outlined, 'Storage', '${u.storageGb} GB'),
-                  (Icons.battery_charging_full_outlined, 'Battery health', '${u.battery}%'),
+                  if (!m.isNew) (Icons.battery_charging_full_outlined, 'Battery health', '${u.battery}%'),
                   (Icons.signal_cellular_alt, 'Network', m.network),
                   (Icons.palette_outlined, 'Colour', u.color.isEmpty ? 'As shown' : u.color),
-                  (Icons.verified_outlined, 'Warranty', '${u.warrantyMonths} months'),
+                  (Icons.verified_outlined, 'Warranty', m.isNew ? 'Brand warranty' : (u.warrantyMonths > 0 ? '${u.warrantyMonths} months' : 'No shop warranty')),
                 ]),
-                const SizedBox(height: 10),
-                ClipRRect(borderRadius: BorderRadius.circular(99), child: LinearProgressIndicator(value: u.battery / 100, minHeight: 6, color: s.tertiary, backgroundColor: s.surfaceContainerHighest)),
+                if (!m.isNew) const SizedBox(height: 10),
+                if (!m.isNew) ClipRRect(borderRadius: BorderRadius.circular(99), child: LinearProgressIndicator(value: u.battery / 100, minHeight: 6, color: s.tertiary, backgroundColor: s.surfaceContainerHighest)),
                 const SizedBox(height: 24),
-                const SectionHeader('Condition and inclusions'),
+                SectionHeader(m.isNew ? 'In the box' : 'Condition and inclusions'),
                 const SizedBox(height: 8),
                 if (u.defects.isNotEmpty) Text(u.defects, style: t.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
                 if (u.inspectionNotes.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(u.inspectionNotes, style: t.bodyMedium?.copyWith(color: s.onSurfaceVariant))),
                 const SizedBox(height: 8),
-                _CheckRow(u.hasBill, 'Original bill'),
-                _CheckRow(u.hasBox, 'Original box'),
+                if (m.isNew) const _CheckRow(true, 'Brand new, sealed box') else ...[
+                  _CheckRow(u.hasBill, 'Original bill'),
+                  _CheckRow(u.hasBox, 'Original box'),
+                ],
                 if (u.accessories.isNotEmpty) _CheckRow(true, u.accessories),
                 const _CheckRow(true, 'IMEI verified at the store'),
+              ],
+              if (u != null) ...[
+                const SizedBox(height: 24),
+                const SectionHeader('Terms of sale'),
+                const SizedBox(height: 8),
+                for (final line in saleTerms(isNew: m.isNew)) _TermRow(line),
               ],
               if (m.description.isNotEmpty) ...[
                 const SizedBox(height: 20),
@@ -248,7 +257,7 @@ class _UnitTile extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${unit.storageGb}GB${unit.color.isEmpty ? '' : ' • ${unit.color}'}', style: t.titleSmall),
                   const SizedBox(height: 2),
-                  Text('Grade ${unit.grade} • Battery ${unit.battery}% • ${unit.warrantyMonths} mo warranty', style: t.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+                  Text(unit.isNew ? 'New • Sealed box' : 'Grade ${unit.grade} • Battery ${unit.battery}%${unit.warrantyMonths > 0 ? ' • ${unit.warrantyMonths} mo warranty' : ''}', style: t.bodySmall?.copyWith(color: s.onSurfaceVariant)),
                 ]),
               ),
               Text(rupees(unit.pricePaise), style: t.titleMedium),
@@ -336,6 +345,23 @@ class _Similar extends ConsumerWidget {
           ),
         ]);
       },
+    );
+  }
+}
+
+class _TermRow extends StatelessWidget {
+  const _TermRow(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(top: 7, right: 8), child: Icon(Icons.circle, size: 5, color: s.onSurfaceVariant)),
+        Expanded(child: Text(text, style: t.bodySmall?.copyWith(color: s.onSurfaceVariant))),
+      ]),
     );
   }
 }

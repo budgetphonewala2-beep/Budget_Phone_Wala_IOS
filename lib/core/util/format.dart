@@ -44,3 +44,20 @@ String formatDate(DateTime? d) {
 }
 
 DateTime? parseDate(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());
+
+/// Terms of sale shown before buying. They follow the shop's printed bill for each kind of phone; Indian e-commerce rules
+/// add the right to return a phone that arrives damaged, dead, not as described or wrong, so that is stated too.
+List<String> saleTerms({required bool isNew}) => isNew
+    ? const [
+        "Warranty is given only by the manufacturer, as per the manufacturer's policy, at the brand's authorised service centre.",
+        'BudgetPhonewala is not responsible for the performance or the warranty of the device.',
+        'Goods once sold are not taken back unless the manufacturer approves it, or the phone arrives damaged, dead or not the one you ordered (report it within 7 days of delivery).',
+        'A phone bought on finance cannot be resold before the EMI is closed.',
+      ]
+    : const [
+        'Second-hand phone sold as checked: no shop warranty, no guarantee and no exchange.',
+        "Any remaining manufacturer warranty can be claimed at the brand's service centre, as per the manufacturer's policy.",
+        'If the phone arrives damaged, dead, not as described or not the one you ordered, report it within 7 days of delivery for a return.',
+        'GST is charged under the margin scheme for second-hand goods (section 15(5) of the CGST Act read with rule 32(5)).',
+        'A phone bought on finance cannot be resold before the EMI is closed.',
+      ];

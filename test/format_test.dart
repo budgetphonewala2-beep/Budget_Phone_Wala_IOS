@@ -75,4 +75,30 @@ void main() {
       expect(StoreSettings.fromJson({'whatsapp': '9822145678'}).whatsappNumber, '919822145678');
     });
   });
+
+  group('new and second-hand phones', () {
+    test('listings carry their type; older rows without it are second-hand with no shop warranty', () {
+      final n = CatalogModel.fromJson({'id': '1', 'name': 'iPhone 16', 'brand': 'Apple', 'item_type': 'new', 'warranty_months': 0});
+      final u = CatalogModel.fromJson({'id': '2', 'name': 'Galaxy S21', 'brand': 'Samsung'});
+      expect(n.isNew, isTrue);
+      expect(u.isNew, isFalse);
+      expect(u.warrantyMonths, 0);
+    });
+    test('the type filter is sent only when chosen and counts as an active filter', () {
+      expect(const CatalogFilters().toRpc().containsKey('p_types'), isFalse);
+      final f = const CatalogFilters().copyWith(types: {'new'});
+      expect(f.toRpc()['p_types'], ['new']);
+      expect(f.activeCount, 1);
+      expect(f == const CatalogFilters(), isFalse);
+    });
+    test('terms of sale follow the shop bill for each type', () {
+      expect(saleTerms(isNew: false).first, contains('no shop warranty'));
+      expect(saleTerms(isNew: false).any((t) => t.contains('margin scheme')), isTrue);
+      expect(saleTerms(isNew: true).first, contains('manufacturer'));
+      for (final isNew in [true, false]) {
+        expect(saleTerms(isNew: isNew).any((t) => t.contains('EMI')), isTrue);
+        expect(saleTerms(isNew: isNew).any((t) => t.contains('7 days')), isTrue);
+      }
+    });
+  });
 }

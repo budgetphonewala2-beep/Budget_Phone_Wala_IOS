@@ -330,6 +330,7 @@ class ModelCard extends StatelessWidget {
                     child: Text('${model.discountPct}% off', textScaler: fixed, style: t.labelSmall?.copyWith(color: s.onPrimary, fontWeight: FontWeight.w700)),
                   ),
                 ),
+              Positioned(left: 8, bottom: 8, child: TypeTag(isNew: model.isNew)),
               if (model.availableUnits == 0)
                 Container(color: Colors.black54, alignment: Alignment.center, child: Text('Sold out', style: t.titleMedium?.copyWith(color: Colors.white))),
               Positioned(
@@ -352,7 +353,7 @@ class ModelCard extends StatelessWidget {
               const SizedBox(height: 6),
               PriceRow(pricePaise: model.fromPricePaise, mrpPaise: model.maxMrpPaise, fromLabel: model.availableUnits > 1),
               const SizedBox(height: 8),
-              if (model.maxBattery > 0 || model.grades.isNotEmpty) Wrap(spacing: 10, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              if (!model.isNew && (model.maxBattery > 0 || model.grades.isNotEmpty)) Wrap(spacing: 10, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.battery_charging_full_outlined, size: 15, color: s.onSurfaceVariant),
                   const SizedBox(width: 2),
@@ -360,11 +361,11 @@ class ModelCard extends StatelessWidget {
                 ]),
                 Text('Grade ${model.grades.isEmpty ? '-' : model.grades.first}', textScaler: fixed, style: t.labelMedium?.copyWith(color: s.onSurfaceVariant)),
               ]),
-              if (model.warrantyMonths > 0) const SizedBox(height: 6),
-              if (model.warrantyMonths > 0) Row(children: [
+              if (model.isNew || model.warrantyMonths > 0) const SizedBox(height: 6),
+              if (model.isNew || model.warrantyMonths > 0) Row(children: [
                 Icon(Icons.verified_outlined, size: 15, color: s.tertiary),
                 const SizedBox(width: 4),
-                Expanded(child: Text(warrantyLabel(model.warrantyMonths), textScaler: fixed, maxLines: 2, style: t.labelMedium?.copyWith(color: s.tertiary))),
+                Expanded(child: Text(model.isNew ? 'Sealed box • Brand warranty' : warrantyLabel(model.warrantyMonths), textScaler: fixed, maxLines: 2, style: t.labelMedium?.copyWith(color: s.tertiary))),
               ]),
               if (model.availableUnits > 1) Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -374,6 +375,22 @@ class ModelCard extends StatelessWidget {
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// "New" or "Second-hand" label on a phone photo, so customers always know which kind of phone they are looking at.
+class TypeTag extends StatelessWidget {
+  const TypeTag({super.key, required this.isNew});
+  final bool isNew;
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: ShapeDecoration(color: isNew ? const Color(0xFF15803D) : s.inverseSurface.withValues(alpha: 0.85), shape: const StadiumBorder()),
+      child: Text(isNew ? 'New' : 'Second-hand', textScaler: TextScaler.noScaling,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
     );
   }
 }

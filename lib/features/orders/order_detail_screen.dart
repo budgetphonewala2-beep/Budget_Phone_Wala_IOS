@@ -267,7 +267,7 @@ class _ItemRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     final s = Theme.of(context).colorScheme;
-    final underWarranty = order.isDelivered && item.warrantyEnd != null && !item.warrantyEnd!.isBefore(DateTime.now());
+    final underWarranty = order.isDelivered && item.warrantyMonths > 0 && item.warrantyEnd != null && !item.warrantyEnd!.isBefore(DateTime.now());
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -278,7 +278,7 @@ class _ItemRow extends ConsumerWidget {
           const SizedBox(width: 8),
           Text(rupees(item.pricePaise), style: t.titleSmall),
         ]),
-        if (item.warrantyEnd != null) Padding(
+        if (item.warrantyMonths > 0 && item.warrantyEnd != null) Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text('Warranty until ${formatDate(item.warrantyEnd)}', style: t.bodySmall?.copyWith(color: s.tertiary)),
         ),

@@ -9,10 +9,13 @@ class CatalogModel {
     required this.id, required this.slug, required this.name, required this.brand, required this.fromPricePaise,
     required this.maxMrpPaise, required this.availableUnits, required this.network, required this.storages,
     required this.colors, required this.grades, required this.maxBattery, required this.warrantyMonths,
-    this.primaryImage, this.description = '', this.display, this.camera, this.batteryMah, this.os, this.minRam,
+    this.primaryImage, this.description = '', this.display, this.camera, this.batteryMah, this.os, this.minRam, this.itemType = 'used',
   });
 
   final String id, slug, name, brand, network, description;
+  /// 'used' (second-hand) or 'new'.
+  final String itemType;
+  bool get isNew => itemType == 'new';
   final int fromPricePaise, maxMrpPaise, availableUnits, maxBattery, warrantyMonths;
   final List<int> storages;
   final List<String> colors, grades;
@@ -29,7 +32,7 @@ class CatalogModel {
         availableUnits: _i(j['available_units']), network: _s(j['network'], '4G'),
         storages: _list(j['storages'], (e) => _i(e)), colors: _list(j['colors'], (e) => _s(e)),
         grades: _list(j['grades'], (e) => _s(e)), maxBattery: _i(j['max_battery']),
-        warrantyMonths: _i(j['warranty_months'], 12), primaryImage: j['primary_image'] as String?,
+        warrantyMonths: _i(j['warranty_months']), primaryImage: j['primary_image'] as String?, itemType: _s(j['item_type'], 'used'),
         description: _s(j['description']), display: j['display'] as String?, camera: j['camera'] as String?,
         batteryMah: j['battery_mah'] == null ? null : _i(j['battery_mah']), os: j['os'] as String?,
         minRam: j['min_ram'] == null ? null : _i(j['min_ram']),
@@ -41,10 +44,11 @@ class CatalogUnit {
     required this.id, required this.unitCode, required this.modelId, required this.storageGb, required this.ramGb,
     required this.color, required this.grade, required this.battery, required this.pricePaise, required this.mrpPaise,
     required this.hasBill, required this.hasBox, required this.accessories, required this.defects,
-    required this.warrantyMonths, required this.images, this.inspectionNotes = '', this.inspection = const {},
+    required this.warrantyMonths, required this.images, this.inspectionNotes = '', this.inspection = const {}, this.itemType = 'used',
   });
 
-  final String id, unitCode, modelId, color, grade, accessories, defects, inspectionNotes;
+  final String id, unitCode, modelId, color, grade, accessories, defects, inspectionNotes, itemType;
+  bool get isNew => itemType == 'new';
   final int storageGb, ramGb, battery, pricePaise, mrpPaise, warrantyMonths;
   final bool hasBill, hasBox;
   final List<String> images;
@@ -57,7 +61,7 @@ class CatalogUnit {
         ramGb: _i(j['ram_gb']), color: _s(j['color']), grade: _s(j['condition_grade'], 'A'),
         battery: _i(j['battery_health_pct']), pricePaise: _i(j['selling_price_paise']), mrpPaise: _i(j['mrp_paise']),
         hasBill: _b(j['has_bill']), hasBox: _b(j['has_box']), accessories: _s(j['accessories']),
-        defects: _s(j['defects_notes']), warrantyMonths: _i(j['warranty_months'], 12),
+        defects: _s(j['defects_notes']), warrantyMonths: _i(j['warranty_months']), itemType: _s(j['item_type'], 'used'),
         images: _list(j['images'], (e) => _s(e)), inspectionNotes: _s(j['inspection_notes']),
         inspection: j['inspection'] is Map ? Map<String, dynamic>.from(j['inspection'] as Map) : const {},
       );
@@ -89,22 +93,23 @@ class CatalogPage {
 class CatalogFilters {
   const CatalogFilters({
     this.query = '', this.brands = const {}, this.maxPricePaise, this.grades = const {}, this.storage = const {},
-    this.minRam, this.minBattery, this.network = const {}, this.sort = 'new',
+    this.minRam, this.minBattery, this.network = const {}, this.sort = 'new', this.types = const {},
   });
 
   final String query;
-  final Set<String> brands, grades, network;
+  /// types: 'new' and/or 'used'; empty means both.
+  final Set<String> brands, grades, network, types;
   final Set<int> storage;
   final int? maxPricePaise, minRam, minBattery;
   final String sort;
 
   int get activeCount =>
-      brands.length + grades.length + storage.length + network.length +
+      brands.length + grades.length + storage.length + network.length + types.length +
       (maxPricePaise != null ? 1 : 0) + (minRam != null ? 1 : 0) + (minBattery != null ? 1 : 0);
 
   CatalogFilters copyWith({
     String? query, Set<String>? brands, Set<String>? grades, Set<String>? network, Set<int>? storage,
-    int? maxPricePaise, int? minRam, int? minBattery, String? sort,
+    int? maxPricePaise, int? minRam, int? minBattery, String? sort, Set<String>? types,
     bool clearMaxPrice = false, bool clearMinRam = false, bool clearMinBattery = false,
   }) =>
       CatalogFilters(
@@ -112,7 +117,7 @@ class CatalogFilters {
         network: network ?? this.network, storage: storage ?? this.storage,
         maxPricePaise: clearMaxPrice ? null : (maxPricePaise ?? this.maxPricePaise),
         minRam: clearMinRam ? null : (minRam ?? this.minRam),
-        minBattery: clearMinBattery ? null : (minBattery ?? this.minBattery), sort: sort ?? this.sort,
+        minBattery: clearMinBattery ? null : (minBattery ?? this.minBattery), sort: sort ?? this.sort, types: types ?? this.types,
       );
 
   Map<String, dynamic> toRpc({int limit = 24, int offset = 0}) => {
@@ -127,16 +132,17 @@ class CatalogFilters {
         'p_sort': sort,
         'p_limit': limit,
         'p_offset': offset,
+        if (types.isNotEmpty) 'p_types': types.toList(),
       };
 
   @override
   bool operator ==(Object other) =>
       other is CatalogFilters && other.query == query && _setEq(other.brands, brands) && _setEq(other.grades, grades) &&
-      _setEq(other.network, network) && _setEq(other.storage, storage) && other.maxPricePaise == maxPricePaise &&
+      _setEq(other.network, network) && _setEq(other.storage, storage) && _setEq(other.types, types) && other.maxPricePaise == maxPricePaise &&
       other.minRam == minRam && other.minBattery == minBattery && other.sort == sort;
 
   @override
-  int get hashCode => Object.hash(query, brands.length, grades.length, network.length, storage.length, maxPricePaise, minRam, minBattery, sort);
+  int get hashCode => Object.hash(query, brands.length, grades.length, network.length, storage.length, types.length, maxPricePaise, minRam, minBattery, sort);
 }
 
 bool _setEq<T>(Set<T> a, Set<T> b) => a.length == b.length && a.containsAll(b);

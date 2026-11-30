@@ -147,7 +147,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(settings.shopName, style: t.titleSmall),
               const SizedBox(height: 6),
-              Text('Budget Aapka, Phone Hamara. Buy, sell or exchange used phones.', style: t.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
+              Text('Budget Aapka, Phone Hamara. New and second-hand phones, and we buy your old one.', style: t.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
               if (settings.hours.isNotEmpty) Text('Hours: ${settings.hours}', style: t.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
               if (settings.gst.isNotEmpty) Text('GSTIN: ${settings.gst}', style: t.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
               const SizedBox(height: 6),
